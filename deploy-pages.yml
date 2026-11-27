@@ -40,6 +40,7 @@ jobs:
           BASE_HREF="/${REPO_NAME}/"
           if [[ "${REPO_NAME}" == *.github.io ]]; then BASE_HREF="/"; fi
           flutter build web --release --base-href "${BASE_HREF}" \
+            --no-web-resources-cdn --pwa-strategy=none \
             --dart-define=SUPABASE_URL="${SUPABASE_URL}" \
             --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}"
       - name: Upload Pages artifact
