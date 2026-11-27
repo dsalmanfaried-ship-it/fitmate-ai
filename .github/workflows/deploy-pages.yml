@@ -21,31 +21,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unpack project zip and clean stray files
+      - name: Organize project files into folders
         run: |
-          FOUND=0
           for z in *.zip; do
             [ -f "$z" ] || continue
-            case "$z" in FitMate_AI_Andro*) continue;; esac
             if unzip -l "$z" | grep -q "lib/main.dart"; then
               unzip -oq "$z" -x ".github/*"
               rm -f "$z"
-              FOUND=1
             fi
           done
-          if [ "$FOUND" = "1" ]; then
-            rm -f main.dart app_state.dart workout.dart home_screen.dart \
-              account_screen.dart workout_screen.dart database_service.dart \
-              database_service_native.dart database_service_web.dart \
-              insights_service.dart online_service.dart supabase_service.dart \
-              voice_parser.dart widget_test.dart index.html manifest.json \
-              favicon.svg exercises.json schema.sql
-            git config user.name "github-actions"
-            git config user.email "actions@github.com"
-            git add -A
-            git commit -m "Unpack project files into correct folders" || true
-            git push || true
-          fi
+          mkdir -p lib/models lib/screens lib/services web assets test supabase
+          mv_to() { dest="$1"; shift; for f in "$@"; do [ -f "$f" ] && mv -f "$f" "$dest/" || true; done; }
+          mv_to lib main.dart app_state.dart
+          mv_to lib/models workout.dart
+          mv_to lib/screens home_screen.dart account_screen.dart workout_screen.dart
+          mv_to lib/services database_service.dart database_service_native.dart database_service_web.dart insights_service.dart online_service.dart supabase_service.dart voice_parser.dart
+          mv_to web index.html manifest.json favicon.svg
+          mv_to assets exercises.json
+          mv_to test widget_test.dart
+          mv_to supabase schema.sql
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Organize project files into folders" || true
+          git push || true
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
